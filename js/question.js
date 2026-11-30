@@ -87,12 +87,14 @@ document.addEventListener(
             );
 
         // ================= SEARCH =================
+        let searchTimer;
+
         document
             .getElementById("searchQuestionInput")
-            .addEventListener(
-                "input",
-                applyQuestionSearch
-            );
+            .addEventListener("input", () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(applyQuestionSearch, 300);
+            });
 
 
         // ================= MODAL FOCUS FIX =================
@@ -371,6 +373,7 @@ function addOptionField() {
     style="display:none">
 
 <button
+    type="button"
     class="btn btn-danger btn-sm mt-2"
     onclick="removeOption(this)">
     Delete
@@ -632,7 +635,7 @@ async function loadActiveQuestions() {
         );
 
         const raw = await res.text();
-        console.log("ACTIVE raw response:", raw);
+        
 
         let data;
         try {
@@ -651,7 +654,7 @@ async function loadActiveQuestions() {
                         Array.isArray(data.result) ? data.result :
                             [];
 
-        console.log("Parsed active questions:", questions);
+        
 
         window.currentQuestions = questions;
         renderQuestions(questions);
@@ -681,7 +684,7 @@ async function loadInactiveQuestions() {
         );
 
         const raw = await res.text();
-        console.log("INACTIVE raw response:", raw);
+        
 
         let data;
         try {
@@ -700,7 +703,7 @@ async function loadInactiveQuestions() {
                         Array.isArray(data.result) ? data.result :
                             [];
 
-        console.log("Parsed inactive questions:", questions);
+        
 
         window.currentQuestions = questions;
         renderQuestions(questions);
@@ -763,22 +766,16 @@ function refreshQuestions() {
 function renderQuestions(questions) {
 
     const tbody =
-        document.getElementById(
-            "questionTableBody"
-        );
-
-    tbody.innerHTML = "";
+        document.getElementById("questionTableBody");
 
     if (!questions || questions.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No questions found</td></tr>`;
         return;
     }
 
-    // Store the exact list currently rendered, so View/Edit buttons can
-    // look the question up by index instead of embedding raw JSON in HTML.
-    // (Embedding JSON.stringify(q) inside an onclick='...' attribute breaks
-    // the moment question/option/explanation text contains a quote char.)
     window.renderedQuestions = questions;
+
+    let rowsHTML = "";
 
     questions.forEach((q, index) => {
 
@@ -792,63 +789,29 @@ function renderQuestions(questions) {
             ? `<button class="btn btn-success btn-sm me-1" onclick="activateQuestion(${q.id})">Activate</button>`
             : `<button class="btn btn-secondary btn-sm me-1" onclick="deactivateQuestion(${q.id})">Deactivate</button>`;
 
-        tbody.innerHTML += `
-
+        rowsHTML += `
 <tr>
-
 <td>${index + 1}</td>
-
 <td>${q.id}</td>
-
-<td>
-${q.imageQuestion
-                ? "🖼️ " + (q.question || "Image Question")
-                : q.question}
-</td>
-
+<td>${q.imageQuestion ? "🖼️ " + (q.question || "Image Question") : q.question}</td>
 <td>${q.chapterName}</td>
-
 <td>${q.difficulty}</td>
-
 <td>${statusBadge}</td>
-
 <td>
 <div class="d-flex flex-wrap gap-1">
-
-<button
-class="btn btn-info btn-sm"
-onclick="viewQuestion(window.renderedQuestions[${index}])">
-
-View
-
-</button>
-
-<button
-class="btn btn-warning btn-sm"
-onclick="openEditModal(window.renderedQuestions[${index}])">
-
-Edit
-
-</button>
-
-<button
-class="btn btn-danger btn-sm"
-onclick="deleteQuestion(${q.id})">
-
-Delete
-
-</button>
-
+<button class="btn btn-info btn-sm" onclick="viewQuestion(window.renderedQuestions[${index}])">View</button>
+<button class="btn btn-warning btn-sm" onclick="openEditModal(window.renderedQuestions[${index}])">Edit</button>
+<button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">Delete</button>
 ${activateBtn}
-
 </div>
 </td>
-
 </tr>
-
 `;
 
     });
+
+
+    tbody.innerHTML = rowsHTML;
 
 }
 
@@ -1704,7 +1667,7 @@ async function updateQuestion() {
             )
         };
 
-        
+
 
         const res = await fetch(
             CONFIG.BASE_URL +
@@ -1722,7 +1685,7 @@ async function updateQuestion() {
 
         const responseText = await res.text();
 
-        
+
 
         if (!res.ok) {
             alert(responseText);
@@ -2029,13 +1992,10 @@ async function loadQuestionsByChapter(
 
         const questions =
             await res.json();
-        console.log("RAW API RESPONSE =", questions);
+        
         window.currentQuestions = questions;
 
-        console.log(
-            "Questions Response:",
-            questions
-        );
+        
 
         renderQuestions(questions);
 
