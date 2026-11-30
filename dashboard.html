@@ -120,19 +120,21 @@
 
                     showAdminLoader();
 
-                    const doc = frame.contentDocument || frame.contentWindow.document;
+                    let doc = null;
 
-                    if (!doc) return;
+                    try {
+                        doc = frame.contentDocument || frame.contentWindow.document;
+                    } catch (err) {
+                        console.warn("Iframe content not accessible:", err);
+                        hideAdminLoader();
+                        return;
+                    }
 
-                    // observer detect karega jab DOM stable ho jaaye
-                    const observer = new MutationObserver(() => {
-                        clearTimeout(window._loaderTimeout);
+                    if (!doc || !doc.body) {
+                        hideAdminLoader();
+                        return;
+                    }
 
-                        window._loaderTimeout = setTimeout(() => {
-                            hideAdminLoader();
-                            observer.disconnect();
-                        }, 500);
-                    });
 
                     observer.observe(doc.body, {
                         childList: true,

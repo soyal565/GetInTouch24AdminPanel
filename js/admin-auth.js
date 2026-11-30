@@ -3,7 +3,7 @@
     const token = localStorage.getItem("adminToken");
 
     if (!token) {
-        window.location.href = "index.html";
+        window.top.location.href = "index.html";
     }
 
 })();
